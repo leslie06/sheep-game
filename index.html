@@ -6,211 +6,121 @@
 <title>🐑 羊羊大逃亡</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;}
-
 :root{
-  --font: 'PingFang SC','Hiragino Sans GB','Microsoft YaHei UI','Microsoft YaHei',system-ui,-apple-system,sans-serif;
-  --bg:#faf0d7;
-  --board-light:#f5e6c0;
-  --board-dark:#ecdaa8;
-  --fence:#c9a96e;
-  --fence-dark:#a8864a;
-  --green:#6db33f;
-  --red:#e74c3c;
-  --gold:#ffca28;
-  --text:#5d4037;
-  --text-light:#8d6e63;
-  --shadow:rgba(93,64,55,0.15);
+  --font:'PingFang SC','Hiragino Sans GB','Microsoft YaHei UI','Microsoft YaHei',system-ui,-apple-system,sans-serif;
+  --bg:#faf0d7;--board-light:#f5e6c0;--board-dark:#ecdaa8;
+  --fence:#c9a96e;--fence-dark:#a8864a;
+  --green:#6db33f;--red:#e74c3c;--gold:#ffca28;
+  --text:#5d4037;--text-light:#8d6e63;--shadow:rgba(93,64,55,0.15);
   --cell:0;
 }
-
 html,body{height:100%;overflow:hidden;background:var(--bg);font-family:var(--font);color:var(--text);}
-
 #app{
   max-width:500px;margin:0 auto;height:100dvh;
-  display:flex;flex-direction:column;
-  position:relative;overflow:hidden;
-  background:
-    radial-gradient(ellipse at 20% 10%,rgba(255,200,40,0.15) 0%,transparent 50%),
-    radial-gradient(ellipse at 80% 90%,rgba(139,195,74,0.1) 0%,transparent 50%),
-    var(--bg);
+  display:flex;flex-direction:column;position:relative;overflow:hidden;
+  background:radial-gradient(ellipse at 20% 10%,rgba(255,200,40,0.15) 0%,transparent 50%),
+    radial-gradient(ellipse at 80% 90%,rgba(139,195,74,0.1) 0%,transparent 50%),var(--bg);
 }
 
-/* ── Header ── */
-.header{
-  padding:10px 14px;flex-shrink:0;
-  background:linear-gradient(180deg,#8bc34a 0%,#6fa72e 100%);
-  box-shadow:0 4px 15px rgba(0,0,0,0.15);z-index:10;
-  display:flex;justify-content:space-between;align-items:center;
-}
-.header h1{
-  font-size:20px;font-weight:700;color:#fff;
-  text-shadow:0 2px 4px rgba(0,0,0,0.2);
-}
-.header-info{display:flex;gap:8px;align-items:center;}
-.badge{
-  padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600;
-  display:flex;align-items:center;gap:4px;
-}
+/* Header */
+.header{padding:10px 14px;flex-shrink:0;background:linear-gradient(180deg,#8bc34a 0%,#6fa72e 100%);
+  box-shadow:0 4px 15px rgba(0,0,0,0.15);z-index:10;display:flex;justify-content:space-between;align-items:center;}
+.header h1{font-size:20px;font-weight:700;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,0.2);}
+.header-info{display:flex;gap:6px;align-items:center;}
+.badge{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;display:flex;align-items:center;gap:3px;}
 .badge-level{background:var(--gold);color:#6b4c00;}
 .badge-sheep{background:rgba(255,255,255,0.25);color:#fff;}
-.badge-diff{background:rgba(0,0,0,0.15);color:#fff;font-size:11px;}
+.badge-diff{color:#fff;font-size:10px;}
 
-/* ── Board ── */
-.board-area{
-  flex:1;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;
-  padding:8px;gap:8px;min-height:0;
+/* Level intro toast */
+.level-toast{
+  position:absolute;top:60px;left:50%;transform:translateX(-50%);z-index:30;
+  background:rgba(93,64,55,0.92);color:#fff;padding:8px 20px;border-radius:14px;
+  font-size:13px;font-weight:600;text-align:center;line-height:1.4;
+  pointer-events:none;opacity:0;transition:opacity 0.4s;white-space:nowrap;
 }
+.level-toast.show{opacity:1;}
 
-.board-frame{
-  position:relative;
-  background:var(--fence);
-  border-radius:18px;padding:6px;
-  box-shadow:0 8px 30px var(--shadow),inset 0 2px 0 rgba(255,255,255,0.2),inset 0 -3px 0 var(--fence-dark);
-}
-
-.board{
-  display:grid;position:relative;
-  border-radius:12px;overflow:hidden;
-  background:var(--board-light);
-}
+/* Board */
+.board-area{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;gap:6px;min-height:0;}
+.board-frame{position:relative;background:var(--fence);border-radius:18px;padding:6px;
+  box-shadow:0 8px 30px var(--shadow),inset 0 2px 0 rgba(255,255,255,0.2),inset 0 -3px 0 var(--fence-dark);}
+.board{display:grid;position:relative;border-radius:12px;overflow:visible;background:var(--board-light);}
 .board-cell{width:var(--cell);height:var(--cell);position:relative;}
 .board-cell::before{content:'';position:absolute;inset:0;background:var(--board-dark);opacity:0;}
 .board-cell.checker::before{opacity:1;}
 
-/* ── Edge glow hints ── */
-.edge-glow{position:absolute;pointer-events:none;z-index:2;border-radius:12px;}
-.edge-glow-top{top:0;left:10%;right:10%;height:4px;background:linear-gradient(180deg,rgba(109,179,63,0.5),transparent);}
-.edge-glow-bottom{bottom:0;left:10%;right:10%;height:4px;background:linear-gradient(0deg,rgba(109,179,63,0.5),transparent);}
-.edge-glow-left{left:0;top:10%;bottom:10%;width:4px;background:linear-gradient(90deg,rgba(109,179,63,0.5),transparent);}
-.edge-glow-right{right:0;top:10%;bottom:10%;width:4px;background:linear-gradient(270deg,rgba(109,179,63,0.5),transparent);}
+/* Obstacles */
+.obstacle{position:absolute;width:var(--cell);height:var(--cell);z-index:4;pointer-events:none;
+  display:flex;align-items:center;justify-content:center;}
+.obstacle svg{width:85%;height:85%;}
 
-/* ── Sheep ── */
-.sheep{
-  position:absolute;
-  width:var(--cell);height:var(--cell);
-  cursor:pointer;z-index:5;
-  transition:left 0.25s cubic-bezier(0.34,1.56,0.64,1),
-             top 0.25s cubic-bezier(0.34,1.56,0.64,1);
-}
-.sheep.moving{z-index:10;transition-duration:0.35s;}
-.sheep.escaping{
-  z-index:10;
-  transition:left 0.4s ease-in,top 0.4s ease-in,opacity 0.3s ease-in 0.1s,transform 0.4s ease-in;
-  opacity:0;transform:scale(0.3);
-}
+/* Portal */
+.portal{z-index:3;animation:portal-pulse 2s ease-in-out infinite;}
+@keyframes portal-pulse{0%,100%{filter:brightness(1);}50%{filter:brightness(1.3);}}
+
+/* Sheep */
+.sheep{position:absolute;width:var(--cell);height:var(--cell);cursor:pointer;z-index:5;}
 .sheep.blocked{animation:shake 0.3s ease-in-out;}
 .sheep.hint-glow .sheep-svg{filter:drop-shadow(0 0 8px rgba(109,179,63,0.8)) brightness(1.1);}
-@keyframes shake{
-  0%,100%{transform:translate(0,0);}
-  25%{transform:translate(-3px,-3px);}
-  50%{transform:translate(3px,0);}
-  75%{transform:translate(-3px,3px);}
-}
-
-.sheep-body{
-  width:100%;height:100%;position:relative;
-  display:flex;align-items:center;justify-content:center;
-}
-.sheep-svg{
-  width:90%;height:90%;
-  filter:drop-shadow(0 2px 3px rgba(0,0,0,0.15));
-  transition:filter 0.3s;
-}
+@keyframes shake{0%,100%{transform:translate(0,0);}25%{transform:translate(-3px,-3px);}50%{transform:translate(3px,0);}75%{transform:translate(-3px,3px);}}
+.sheep-body{width:100%;height:100%;display:flex;align-items:center;justify-content:center;}
+.sheep-svg{width:90%;height:90%;filter:drop-shadow(0 2px 3px rgba(0,0,0,0.15));transition:filter 0.3s;}
 .sheep:hover .sheep-svg{filter:drop-shadow(0 2px 6px rgba(0,0,0,0.25)) brightness(1.05);}
 .sheep:active .sheep-svg{transform:scale(0.92);}
 
-/* ── Bottom bar ── */
-.bottom-bar{
-  flex-shrink:0;padding:8px 12px 16px;
-  display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;
-  background:linear-gradient(0deg,rgba(139,195,74,0.08) 0%,transparent 100%);
-}
+/* Trail */
+.trail{position:absolute;border-radius:50%;pointer-events:none;z-index:3;
+  background:rgba(139,195,74,0.3);animation:trail-fade 0.8s ease-out forwards;}
+@keyframes trail-fade{0%{opacity:0.6;transform:scale(1);}100%{opacity:0;transform:scale(0.3);}}
 
-.btn{
-  padding:10px 16px;border:none;border-radius:14px;
-  font-family:var(--font);font-size:14px;font-weight:600;
-  cursor:pointer;display:flex;align-items:center;gap:5px;
-  transition:all 0.15s;position:relative;
-}
+/* Escape poof */
+.poof{position:absolute;pointer-events:none;z-index:15;
+  animation:poof-anim 0.5s ease-out forwards;}
+@keyframes poof-anim{0%{opacity:1;transform:scale(0.5);}50%{opacity:0.8;transform:scale(1.5);}100%{opacity:0;transform:scale(2);}}
+
+/* Bottom bar */
+.bottom-bar{flex-shrink:0;padding:6px 10px 14px;display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;
+  background:linear-gradient(0deg,rgba(139,195,74,0.08) 0%,transparent 100%);}
+.btn{padding:9px 14px;border:none;border-radius:12px;font-family:var(--font);font-size:13px;font-weight:600;
+  cursor:pointer;display:flex;align-items:center;gap:4px;transition:all 0.15s;}
 .btn:active{transform:scale(0.94);}
+.btn-shuffle{background:linear-gradient(180deg,#ffca28 0%,#f0a000 100%);color:#6b4c00;
+  box-shadow:0 3px 10px rgba(240,160,0,0.3),inset 0 -2px 0 rgba(0,0,0,0.1);}
+.btn-reset{background:linear-gradient(180deg,#8bc34a 0%,#6fa72e 100%);color:#fff;
+  box-shadow:0 3px 10px rgba(111,167,46,0.3),inset 0 -2px 0 rgba(0,0,0,0.1);}
+.btn-undo{background:linear-gradient(180deg,#90a4ae 0%,#78909c 100%);color:#fff;
+  box-shadow:0 3px 10px rgba(120,144,156,0.3),inset 0 -2px 0 rgba(0,0,0,0.1);}
+.btn-hint{background:linear-gradient(180deg,#4fc3f7 0%,#0288d1 100%);color:#fff;
+  box-shadow:0 3px 10px rgba(2,136,209,0.3),inset 0 -2px 0 rgba(0,0,0,0.1);}
+.stats-row{width:100%;display:flex;justify-content:center;gap:14px;font-size:11px;color:var(--text-light);font-weight:500;}
 
-.btn-shuffle{
-  background:linear-gradient(180deg,#ffca28 0%,#f0a000 100%);
-  color:#6b4c00;
-  box-shadow:0 4px 12px rgba(240,160,0,0.3),inset 0 -3px 0 rgba(0,0,0,0.1);
-}
-.btn-reset{
-  background:linear-gradient(180deg,#8bc34a 0%,#6fa72e 100%);
-  color:#fff;
-  box-shadow:0 4px 12px rgba(111,167,46,0.3),inset 0 -3px 0 rgba(0,0,0,0.1);
-}
-.btn-undo{
-  background:linear-gradient(180deg,#90a4ae 0%,#78909c 100%);
-  color:#fff;
-  box-shadow:0 4px 12px rgba(120,144,156,0.3),inset 0 -3px 0 rgba(0,0,0,0.1);
-}
-.btn-hint{
-  background:linear-gradient(180deg,#4fc3f7 0%,#0288d1 100%);
-  color:#fff;
-  box-shadow:0 4px 12px rgba(2,136,209,0.3),inset 0 -3px 0 rgba(0,0,0,0.1);
-}
-
-.stats-row{
-  width:100%;display:flex;justify-content:center;gap:16px;
-  font-size:12px;color:var(--text-light);font-weight:500;
-}
-
-/* ── Modal ── */
-.modal-overlay{
-  position:fixed;inset:0;background:rgba(0,0,0,0.5);
-  display:flex;align-items:center;justify-content:center;
-  z-index:100;opacity:0;pointer-events:none;transition:opacity 0.3s;
-}
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;
+  z-index:100;opacity:0;pointer-events:none;transition:opacity 0.3s;}
 .modal-overlay.show{opacity:1;pointer-events:auto;}
-
-.modal{
-  background:#fff;border-radius:24px;padding:28px 24px;
-  text-align:center;max-width:340px;width:90%;
-  box-shadow:0 20px 60px rgba(0,0,0,0.3);
-  transform:scale(0.8);transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
-}
+.modal{background:#fff;border-radius:24px;padding:26px 22px;text-align:center;max-width:340px;width:90%;
+  box-shadow:0 20px 60px rgba(0,0,0,0.3);transform:scale(0.8);transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1);}
 .modal-overlay.show .modal{transform:scale(1);}
-.modal h2{font-size:26px;margin-bottom:6px;color:var(--green);}
-.modal p{font-size:14px;color:var(--text-light);margin-bottom:16px;line-height:1.5;}
+.modal h2{font-size:24px;margin-bottom:4px;color:var(--green);}
+.modal p{font-size:13px;color:var(--text-light);margin-bottom:14px;line-height:1.5;}
 .modal .btn{margin:4px auto;}
-.modal-emoji{font-size:56px;margin-bottom:10px;}
-.modal-stars{font-size:32px;margin-bottom:10px;letter-spacing:4px;}
+.modal-emoji{font-size:50px;margin-bottom:8px;}
+.modal-stars{font-size:30px;margin-bottom:8px;letter-spacing:4px;}
+.modal-mechanic{font-size:12px;color:var(--text-light);background:#f5f0e0;padding:6px 12px;border-radius:8px;margin-bottom:12px;display:inline-block;}
 
-/* ── Stuck indicator ── */
-.stuck-hint{
-  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
-  background:rgba(231,76,60,0.92);color:#fff;
-  padding:8px 18px;border-radius:12px;font-size:13px;font-weight:600;
-  pointer-events:none;opacity:0;transition:opacity 0.3s;z-index:20;
-}
+/* Stuck */
+.stuck-hint{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  background:rgba(231,76,60,0.92);color:#fff;padding:8px 16px;border-radius:12px;font-size:12px;font-weight:600;
+  pointer-events:none;opacity:0;transition:opacity 0.3s;z-index:20;}
 .stuck-hint.show{opacity:1;}
 
-/* ── Particles ── */
-.particle{
-  position:absolute;width:8px;height:8px;border-radius:50%;
-  pointer-events:none;z-index:20;
-  animation:particle-fly 0.6s ease-out forwards;
-}
-@keyframes particle-fly{
-  0%{opacity:1;transform:translate(0,0) scale(1);}
-  100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(0);}
-}
-
-/* ── Confetti ── */
-.confetti{
-  position:fixed;width:10px;height:10px;z-index:200;pointer-events:none;
-  animation:confetti-fall var(--dur) ease-in forwards;
-}
-@keyframes confetti-fall{
-  0%{opacity:1;transform:translateY(0) rotate(0deg);}
-  100%{opacity:0;transform:translateY(100vh) rotate(720deg);}
-}
+/* Particles */
+.particle{position:absolute;width:8px;height:8px;border-radius:50%;pointer-events:none;z-index:20;
+  animation:particle-fly 0.6s ease-out forwards;}
+@keyframes particle-fly{0%{opacity:1;transform:translate(0,0) scale(1);}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(0);}}
+.confetti{position:fixed;z-index:200;pointer-events:none;animation:confetti-fall var(--dur) ease-in forwards;}
+@keyframes confetti-fall{0%{opacity:1;transform:translateY(0) rotate(0deg);}100%{opacity:0;transform:translateY(100vh) rotate(720deg);}}
 </style>
 </head>
 <body>
@@ -223,19 +133,13 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:var(--fon
       <div class="badge badge-diff" id="diffBadge">简单</div>
     </div>
   </div>
-
+  <div class="level-toast" id="levelToast"></div>
   <div class="board-area">
-    <div class="board-frame" id="boardFrame">
-      <div class="board" id="board">
-        <div class="edge-glow edge-glow-top"></div>
-        <div class="edge-glow edge-glow-bottom"></div>
-        <div class="edge-glow edge-glow-left"></div>
-        <div class="edge-glow edge-glow-right"></div>
-      </div>
-      <div class="stuck-hint" id="stuckHint">🚫 所有羊都被困住了！点击洗牌</div>
+    <div class="board-frame">
+      <div class="board" id="board"></div>
+      <div class="stuck-hint" id="stuckHint">🚫 被困住了！试试洗牌</div>
     </div>
   </div>
-
   <div class="bottom-bar">
     <button class="btn btn-undo" onclick="undo()">↩ 撤回</button>
     <button class="btn btn-hint" onclick="showHint()">💡 提示</button>
@@ -247,207 +151,35 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:var(--fon
       <span id="escapedCount">已逃: 0</span>
     </div>
   </div>
-
   <div class="modal-overlay" id="winModal">
     <div class="modal">
       <div class="modal-emoji">🎉</div>
       <div class="modal-stars" id="winStars">⭐⭐⭐</div>
       <h2>太棒了！</h2>
-      <p id="winText">所有小羊都成功逃脱！</p>
-      <button class="btn btn-shuffle" onclick="nextLevel()" style="font-size:16px;padding:12px 28px;">
-        下一关 →
-      </button>
-      <button class="btn btn-reset" onclick="replayLevel()" style="font-size:13px;padding:8px 20px;margin-top:6px;">
-        再玩一次
-      </button>
+      <p id="winText"></p>
+      <button class="btn btn-shuffle" onclick="nextLevel()" style="font-size:15px;padding:11px 26px;">下一关 →</button>
+      <button class="btn btn-reset" onclick="replayLevel()" style="font-size:12px;padding:7px 18px;margin-top:4px;">再玩一次</button>
     </div>
   </div>
 </div>
-
 <script>
-// ══════════════════════════════════════════════════
-// Game Engine - Sheep Escape Puzzle (Infinite Levels)
-// ══════════════════════════════════════════════════
+// ═══════════════════════════════════════════════
+// SHEEP ESCAPE - Full Game Engine v3
+// Features: obstacles, portals, ice, wolves,
+//   visible animations, infinite random levels
+// ═══════════════════════════════════════════════
 
-const DIRS = {
-  up:    { dr:-1, dc:0,  angle:0   },
-  right: { dr:0,  dc:1,  angle:90  },
-  down:  { dr:1,  dc:0,  angle:180 },
-  left:  { dr:0,  dc:-1, angle:270 }
-};
-const DIR_KEYS = ['up','right','down','left'];
+const DIRS={up:{dr:-1,dc:0,angle:0},right:{dr:0,dc:1,angle:90},down:{dr:1,dc:0,angle:180},left:{dr:0,dc:-1,angle:270}};
+const DIR_KEYS=['up','right','down','left'];
 
-// ── Hand-crafted levels (1-8) ──
-const HAND_LEVELS = [
-  { rows:5,cols:5, sheep:[
-    {r:2,c:2,dir:'up'},{r:1,c:4,dir:'right'},{r:4,c:1,dir:'down'}
-  ]},
-  { rows:5,cols:5, sheep:[
-    {r:0,c:2,dir:'down'},{r:2,c:0,dir:'right'},{r:2,c:4,dir:'left'},
-    {r:4,c:2,dir:'up'},{r:2,c:2,dir:'up'}
-  ]},
-  { rows:6,cols:6, sheep:[
-    {r:1,c:1,dir:'right'},{r:1,c:3,dir:'down'},{r:3,c:1,dir:'up'},
-    {r:3,c:4,dir:'left'},{r:4,c:2,dir:'right'},{r:2,c:5,dir:'down'},{r:5,c:3,dir:'left'}
-  ]},
-  { rows:6,cols:6, sheep:[
-    {r:0,c:0,dir:'right'},{r:0,c:3,dir:'down'},{r:1,c:5,dir:'down'},
-    {r:2,c:1,dir:'right'},{r:2,c:3,dir:'left'},{r:3,c:0,dir:'up'},
-    {r:4,c:4,dir:'up'},{r:5,c:2,dir:'right'},{r:5,c:5,dir:'up'}
-  ]},
-  { rows:7,cols:7, sheep:[
-    {r:0,c:3,dir:'down'},{r:1,c:1,dir:'right'},{r:1,c:5,dir:'left'},
-    {r:2,c:3,dir:'up'},{r:3,c:0,dir:'right'},{r:3,c:6,dir:'left'},
-    {r:4,c:2,dir:'down'},{r:4,c:4,dir:'up'},{r:5,c:1,dir:'right'},
-    {r:5,c:5,dir:'left'},{r:6,c:3,dir:'up'}
-  ]},
-  { rows:7,cols:7, sheep:[
-    {r:0,c:1,dir:'down'},{r:0,c:5,dir:'down'},{r:1,c:3,dir:'left'},
-    {r:2,c:0,dir:'right'},{r:2,c:6,dir:'left'},{r:3,c:2,dir:'down'},
-    {r:3,c:4,dir:'up'},{r:4,c:1,dir:'right'},{r:4,c:5,dir:'left'},
-    {r:5,c:3,dir:'up'},{r:6,c:0,dir:'right'},{r:6,c:6,dir:'up'},{r:6,c:3,dir:'right'}
-  ]},
-  { rows:8,cols:8, sheep:[
-    {r:0,c:2,dir:'down'},{r:0,c:5,dir:'down'},
-    {r:1,c:0,dir:'right'},{r:1,c:7,dir:'left'},
-    {r:2,c:3,dir:'left'},{r:2,c:4,dir:'right'},
-    {r:3,c:1,dir:'down'},{r:3,c:6,dir:'up'},
-    {r:4,c:2,dir:'right'},{r:4,c:5,dir:'left'},
-    {r:5,c:0,dir:'right'},{r:5,c:7,dir:'up'},
-    {r:6,c:3,dir:'up'},{r:6,c:4,dir:'up'},
-    {r:7,c:1,dir:'right'},{r:7,c:6,dir:'left'}
-  ]},
-  { rows:8,cols:8, sheep:[
-    {r:0,c:0,dir:'right'},{r:0,c:4,dir:'down'},{r:0,c:7,dir:'down'},
-    {r:1,c:2,dir:'down'},{r:1,c:6,dir:'left'},
-    {r:2,c:0,dir:'down'},{r:2,c:4,dir:'left'},{r:2,c:7,dir:'left'},
-    {r:3,c:3,dir:'right'},{r:3,c:5,dir:'up'},
-    {r:4,c:1,dir:'right'},{r:4,c:6,dir:'up'},
-    {r:5,c:0,dir:'right'},{r:5,c:3,dir:'up'},{r:5,c:7,dir:'up'},
-    {r:6,c:2,dir:'right'},{r:6,c:5,dir:'left'},
-    {r:7,c:0,dir:'up'},{r:7,c:4,dir:'left'},{r:7,c:7,dir:'up'}
-  ]}
-];
+// Cell types: null=empty, 'sheep'=sheep, 'rock'=blocker, 'ice'=slippery(sheep slides extra),
+//             'wolf'=eats sheep if adjacent, {portal:id}=teleport pair
+const CELL_EMPTY=null, CELL_ROCK='rock', CELL_ICE='ice';
 
-// ══════════════════════════════════════════
-// Random Level Generator (Infinite)
-// ══════════════════════════════════════════
-
-function getDifficultyParams(n) {
-  if (n < 3)  return { rows:5, cols:5, count:3+n,                             name:'简单', color:'#8bc34a' };
-  if (n < 6)  return { rows:6, cols:6, count:6+n-3,                           name:'普通', color:'#ffca28' };
-  if (n < 10) return { rows:7, cols:7, count:9+n-6,                           name:'困难', color:'#ff9800' };
-  if (n < 16) return { rows:8, cols:8, count:Math.min(14+n-10,24),            name:'噩梦', color:'#e74c3c' };
-  const s = Math.min(10, 8+Math.floor((n-16)/8));
-  return { rows:s, cols:s, count:Math.min(Math.floor(s*s*0.35),16+Math.floor((n-16)/2)), name:'地狱', color:'#9c27b0' };
-}
-
-// Seeded PRNG
-function mulberry32(seed) {
-  return function() {
-    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
-    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
-    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-    return ((t ^ t >>> 14) >>> 0) / 4294967296;
-  };
-}
-
-function generateLevel(idx) {
-  if (idx < HAND_LEVELS.length) return HAND_LEVELS[idx];
-
-  const p = getDifficultyParams(idx);
-  const rng = mulberry32(idx * 7919 + 1337);
-  const { rows, cols, count } = p;
-
-  let bestLevel = null, bestScore = -1;
-
-  for (let attempt = 0; attempt < 40; attempt++) {
-    const sheep = [];
-    const occ = new Set();
-
-    for (let i = 0; i < count; i++) {
-      let r, c, k, tries = 0;
-      do { r = Math.floor(rng() * rows); c = Math.floor(rng() * cols); k = r*100+c; tries++; }
-      while (occ.has(k) && tries < 80);
-      if (occ.has(k)) continue;
-      occ.add(k);
-
-      let dir;
-      const bias = rng();
-      if (bias < 0.35) {
-        // Nearest edge
-        const d = [{d:r,dir:'up'},{d:rows-1-r,dir:'down'},{d:c,dir:'left'},{d:cols-1-c,dir:'right'}];
-        d.sort((a,b) => a.d - b.d);
-        dir = d[0].dir;
-      } else if (bias < 0.6) {
-        const d = [{d:r,dir:'up'},{d:rows-1-r,dir:'down'},{d:c,dir:'left'},{d:cols-1-c,dir:'right'}];
-        d.sort((a,b) => a.d - b.d);
-        dir = d[1].dir;
-      } else {
-        dir = DIR_KEYS[Math.floor(rng() * 4)];
-      }
-      sheep.push({ r, c, dir });
-    }
-
-    if (sheep.length < 3) continue;
-    const score = simulateGreedy(rows, cols, sheep);
-    if (score > bestScore) { bestScore = score; bestLevel = { rows, cols, sheep: JSON.parse(JSON.stringify(sheep)) }; }
-    if (score >= sheep.length) break;
-  }
-
-  return bestLevel || { rows:5, cols:5, sheep:[{r:0,c:0,dir:'right'},{r:2,c:2,dir:'up'},{r:4,c:4,dir:'left'}] };
-}
-
-function simulateGreedy(rows, cols, sheepList) {
-  const sheep = sheepList.map(s => ({ ...s, alive:true }));
-  const grid = Array.from({ length:rows }, () => Array(cols).fill(false));
-  sheep.forEach(s => grid[s.r][s.c] = true);
-
-  let escaped = 0, changed = true, rounds = 0;
-  while (changed && rounds < 200) {
-    changed = false; rounds++;
-    for (const s of sheep) {
-      if (!s.alive) continue;
-      const { dr, dc } = DIRS[s.dir];
-      const nr = s.r+dr, nc = s.c+dc;
-      if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && grid[nr][nc]) continue;
-
-      grid[s.r][s.c] = false;
-      let cr = s.r+dr, cc = s.c+dc, willEscape = false;
-      let stopR = s.r, stopC = s.c;
-
-      while (true) {
-        if (cr < 0 || cr >= rows || cc < 0 || cc >= cols) { willEscape = true; break; }
-        if (grid[cr][cc]) break;
-        stopR = cr; stopC = cc; cr += dr; cc += dc;
-      }
-
-      if (willEscape) { s.alive = false; escaped++; changed = true; }
-      else { grid[stopR][stopC] = true; if (stopR !== s.r || stopC !== s.c) { s.r = stopR; s.c = stopC; changed = true; } else { grid[s.r][s.c] = true; } }
-    }
-  }
-  return escaped;
-}
-
-// ══════════════════════════════════════════
-// Game State
-// ══════════════════════════════════════════
-
-let state = {
-  level:0, rows:0, cols:0,
-  sheep:[], grid:[], moves:0,
-  totalEscaped:0, initialSheepCount:0,
-  history:[], animating:false, bestScores:{}, levelData:null
-};
-
-const $ = id => document.getElementById(id);
-const boardEl = $('board');
-
-try { const s = localStorage.getItem('sheep_best'); if(s) state.bestScores = JSON.parse(s); } catch(e){}
-
-function sheepSVG(dir) {
-  const angle = DIRS[dir].angle;
-  return `<svg class="sheep-svg" viewBox="0 0 100 100" style="transform:rotate(${angle}deg)">
+// ═══ SVG ASSETS ═══
+function sheepSVG(dir){
+  const a=DIRS[dir].angle;
+  return `<svg class="sheep-svg" viewBox="0 0 100 100" style="transform:rotate(${a}deg)">
     <ellipse cx="50" cy="55" rx="32" ry="28" fill="#fafafa" stroke="#e0e0e0" stroke-width="1.5"/>
     <circle cx="28" cy="42" r="10" fill="#f5f5f5" stroke="#e0e0e0" stroke-width="1"/>
     <circle cx="50" cy="34" r="11" fill="#f5f5f5" stroke="#e0e0e0" stroke-width="1"/>
@@ -457,331 +189,590 @@ function sheepSVG(dir) {
     <ellipse cx="50" cy="24" rx="14" ry="13" fill="#ffe0b2" stroke="#d4a36a" stroke-width="1.2"/>
     <ellipse cx="36" cy="18" rx="5" ry="8" fill="#ffccbc" stroke="#d4a36a" stroke-width="1" transform="rotate(-15,36,18)"/>
     <ellipse cx="64" cy="18" rx="5" ry="8" fill="#ffccbc" stroke="#d4a36a" stroke-width="1" transform="rotate(15,64,18)"/>
-    <circle cx="44" cy="22" r="3" fill="#4e342e"/>
-    <circle cx="56" cy="22" r="3" fill="#4e342e"/>
-    <circle cx="45" cy="21" r="1.2" fill="#fff"/>
-    <circle cx="57" cy="21" r="1.2" fill="#fff"/>
+    <circle cx="44" cy="22" r="3" fill="#4e342e"/><circle cx="56" cy="22" r="3" fill="#4e342e"/>
+    <circle cx="45" cy="21" r="1.2" fill="#fff"/><circle cx="57" cy="21" r="1.2" fill="#fff"/>
     <ellipse cx="50" cy="28" rx="3" ry="2" fill="#ffab91"/>
     <polygon points="50,4 44,12 56,12" fill="#6db33f" opacity="0.8"/>
   </svg>`;
 }
 
-// ══════════════════════════════════════════
-// Init & UI
-// ══════════════════════════════════════════
+function rockSVG(){
+  return `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="58" rx="38" ry="30" fill="#9e9e9e" stroke="#757575" stroke-width="2"/>
+    <ellipse cx="42" cy="48" rx="22" ry="18" fill="#bdbdbd" stroke="#9e9e9e" stroke-width="1.5"/>
+    <ellipse cx="62" cy="52" rx="16" ry="14" fill="#b0b0b0"/><circle cx="35" cy="45" r="4" fill="#ccc" opacity="0.5"/>
+    <circle cx="58" cy="42" r="3" fill="#ccc" opacity="0.4"/></svg>`;
+}
 
-function initLevel(idx) {
-  state.level = idx;
-  state.moves = 0;
-  state.totalEscaped = 0;
-  state.history = [];
-  state.animating = false;
+function iceSVG(){
+  return `<svg viewBox="0 0 100 100"><rect x="10" y="10" width="80" height="80" rx="8" fill="#b3e5fc" stroke="#4fc3f7" stroke-width="2" opacity="0.7"/>
+    <line x1="20" y1="30" x2="80" y2="30" stroke="#e1f5fe" stroke-width="1.5" opacity="0.6"/>
+    <line x1="15" y1="55" x2="85" y2="55" stroke="#e1f5fe" stroke-width="1.5" opacity="0.5"/>
+    <line x1="25" y1="75" x2="75" y2="75" stroke="#e1f5fe" stroke-width="1" opacity="0.4"/>
+    <text x="50" y="56" text-anchor="middle" font-size="28" fill="#0288d1" opacity="0.4">❄</text></svg>`;
+}
 
-  const lvl = generateLevel(idx);
-  state.levelData = JSON.parse(JSON.stringify(lvl));
-  state.rows = lvl.rows;
-  state.cols = lvl.cols;
-  state.initialSheepCount = lvl.sheep.length;
+function portalSVG(color){
+  return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="35" fill="none" stroke="${color}" stroke-width="4" stroke-dasharray="8 4" opacity="0.8"/>
+    <circle cx="50" cy="50" r="22" fill="${color}" opacity="0.25"/>
+    <circle cx="50" cy="50" r="12" fill="${color}" opacity="0.5"/>
+    <circle cx="50" cy="50" r="5" fill="#fff" opacity="0.8"/></svg>`;
+}
 
-  const maxW = Math.min(window.innerWidth - 36, 460);
-  const maxH = window.innerHeight - 210;
-  const cellSize = Math.floor(Math.min(maxW / lvl.cols, maxH / lvl.rows));
-  document.documentElement.style.setProperty('--cell', cellSize + 'px');
+function wolfSVG(){
+  return `<svg viewBox="0 0 100 100">
+    <ellipse cx="50" cy="58" rx="28" ry="24" fill="#78909c" stroke="#546e7a" stroke-width="1.5"/>
+    <ellipse cx="50" cy="30" rx="18" ry="16" fill="#90a4ae" stroke="#607d8b" stroke-width="1.2"/>
+    <polygon points="34,22 30,6 40,18" fill="#78909c" stroke="#546e7a" stroke-width="1"/>
+    <polygon points="66,22 70,6 60,18" fill="#78909c" stroke="#546e7a" stroke-width="1"/>
+    <circle cx="42" cy="28" r="3.5" fill="#f44336"/><circle cx="58" cy="28" r="3.5" fill="#f44336"/>
+    <circle cx="43" cy="27" r="1.2" fill="#fff"/><circle cx="59" cy="27" r="1.2" fill="#fff"/>
+    <ellipse cx="50" cy="36" rx="4" ry="2.5" fill="#37474f"/></svg>`;
+}
 
-  boardEl.style.gridTemplateColumns = `repeat(${lvl.cols}, var(--cell))`;
-  boardEl.style.gridTemplateRows = `repeat(${lvl.rows}, var(--cell))`;
+const PORTAL_COLORS=['#e040fb','#00bcd4','#ff9800','#4caf50'];
 
-  // Preserve edge glows
-  const glows = Array.from(boardEl.querySelectorAll('.edge-glow'));
-  boardEl.innerHTML = '';
-  glows.forEach(g => boardEl.appendChild(g));
+// ═══ LEVEL MECHANICS ═══
+// Each level can have a "mechanic" which adds special elements
+const MECHANICS={
+  basic:      {name:'基础',desc:'点击小羊，沿朝向滑动逃出边界'},
+  rocks:      {name:'石头阵',desc:'🪨 石头挡路！需要绕开障碍物'},
+  ice:        {name:'冰面',desc:'❄️ 冰面上羊会滑得更远'},
+  portal:     {name:'传送门',desc:'🌀 传送门可以瞬移到另一端'},
+  wolf:       {name:'大灰狼',desc:'🐺 别碰到狼！撞上就会被吃掉'},
+  mixed:      {name:'综合',desc:'🌟 多种障碍混合挑战'},
+};
 
-  state.grid = Array.from({ length:lvl.rows }, () => Array(lvl.cols).fill(null));
+// ═══ HAND-CRAFTED LEVELS (1-12) ═══
+const HAND_LEVELS=[
+  // 1-3: Basic tutorial
+  {rows:5,cols:5,mechanic:'basic',sheep:[{r:2,c:2,dir:'up'},{r:1,c:4,dir:'right'},{r:4,c:1,dir:'down'}],obstacles:[]},
+  {rows:5,cols:5,mechanic:'basic',sheep:[{r:0,c:2,dir:'down'},{r:2,c:0,dir:'right'},{r:2,c:4,dir:'left'},{r:4,c:2,dir:'up'},{r:2,c:2,dir:'up'}],obstacles:[]},
+  {rows:6,cols:6,mechanic:'basic',sheep:[{r:1,c:1,dir:'right'},{r:1,c:3,dir:'down'},{r:3,c:1,dir:'up'},{r:3,c:4,dir:'left'},{r:4,c:2,dir:'right'},{r:2,c:5,dir:'down'},{r:5,c:3,dir:'left'}],obstacles:[]},
+  // 4-5: Rocks introduced
+  {rows:6,cols:6,mechanic:'rocks',sheep:[{r:0,c:0,dir:'right'},{r:0,c:4,dir:'down'},{r:2,c:1,dir:'right'},{r:3,c:3,dir:'up'},{r:5,c:2,dir:'right'},{r:4,c:5,dir:'up'}],
+   obstacles:[{r:1,c:2,type:'rock'},{r:3,c:5,type:'rock'},{r:4,c:0,type:'rock'}]},
+  {rows:7,cols:7,mechanic:'rocks',sheep:[{r:0,c:3,dir:'down'},{r:1,c:1,dir:'right'},{r:2,c:5,dir:'left'},{r:3,c:0,dir:'right'},{r:4,c:6,dir:'up'},{r:5,c:2,dir:'right'},{r:6,c:4,dir:'up'},{r:3,c:3,dir:'up'}],
+   obstacles:[{r:2,c:3,type:'rock'},{r:4,c:3,type:'rock'},{r:1,c:5,type:'rock'},{r:5,c:1,type:'rock'}]},
+  // 6-7: Ice
+  {rows:6,cols:6,mechanic:'ice',sheep:[{r:0,c:0,dir:'right'},{r:0,c:5,dir:'down'},{r:2,c:2,dir:'left'},{r:3,c:4,dir:'up'},{r:5,c:1,dir:'right'},{r:5,c:5,dir:'up'}],
+   obstacles:[{r:1,c:3,type:'ice'},{r:2,c:1,type:'ice'},{r:3,c:3,type:'ice'},{r:4,c:2,type:'ice'}]},
+  {rows:7,cols:7,mechanic:'ice',sheep:[{r:1,c:0,dir:'right'},{r:0,c:3,dir:'down'},{r:2,c:6,dir:'left'},{r:4,c:1,dir:'right'},{r:5,c:5,dir:'up'},{r:6,c:3,dir:'up'},{r:3,c:3,dir:'left'}],
+   obstacles:[{r:2,c:2,type:'ice'},{r:2,c:4,type:'ice'},{r:4,c:3,type:'ice'},{r:4,c:5,type:'ice'},{r:1,c:1,type:'rock'},{r:5,c:6,type:'rock'}]},
+  // 8-9: Portals
+  {rows:7,cols:7,mechanic:'portal',sheep:[{r:0,c:0,dir:'right'},{r:0,c:6,dir:'down'},{r:3,c:3,dir:'up'},{r:6,c:0,dir:'right'},{r:6,c:6,dir:'up'},{r:2,c:4,dir:'left'},{r:4,c:2,dir:'right'}],
+   obstacles:[{r:1,c:3,type:'portal',id:0},{r:5,c:3,type:'portal',id:0},{r:3,c:1,type:'portal',id:1},{r:3,c:5,type:'portal',id:1}]},
+  {rows:8,cols:8,mechanic:'portal',sheep:[{r:0,c:2,dir:'down'},{r:1,c:7,dir:'left'},{r:3,c:0,dir:'right'},{r:4,c:4,dir:'up'},{r:5,c:7,dir:'up'},{r:7,c:1,dir:'right'},{r:7,c:5,dir:'up'},{r:2,c:5,dir:'down'}],
+   obstacles:[{r:2,c:2,type:'portal',id:0},{r:5,c:5,type:'portal',id:0},{r:1,c:4,type:'portal',id:1},{r:6,c:3,type:'portal',id:1},{r:3,c:3,type:'rock'},{r:4,c:6,type:'rock'}]},
+  // 10-11: Wolves
+  {rows:7,cols:7,mechanic:'wolf',sheep:[{r:0,c:0,dir:'right'},{r:0,c:6,dir:'down'},{r:2,c:1,dir:'right'},{r:3,c:5,dir:'up'},{r:5,c:0,dir:'right'},{r:6,c:3,dir:'up'},{r:6,c:6,dir:'left'}],
+   obstacles:[{r:1,c:3,type:'wolf'},{r:4,c:4,type:'wolf'},{r:3,c:1,type:'rock'},{r:5,c:5,type:'rock'}]},
+  {rows:8,cols:8,mechanic:'wolf',sheep:[{r:0,c:4,dir:'down'},{r:1,c:0,dir:'right'},{r:2,c:7,dir:'left'},{r:3,c:2,dir:'right'},{r:5,c:5,dir:'up'},{r:6,c:1,dir:'right'},{r:7,c:6,dir:'up'},{r:4,c:0,dir:'down'}],
+   obstacles:[{r:2,c:3,type:'wolf'},{r:5,c:2,type:'wolf'},{r:4,c:5,type:'rock'},{r:1,c:6,type:'rock'},{r:6,c:4,type:'ice'},{r:3,c:7,type:'ice'}]},
+  // 12: Mixed
+  {rows:8,cols:8,mechanic:'mixed',sheep:[
+    {r:0,c:0,dir:'right'},{r:0,c:7,dir:'down'},{r:1,c:3,dir:'down'},
+    {r:3,c:0,dir:'right'},{r:3,c:7,dir:'left'},{r:5,c:2,dir:'right'},
+    {r:6,c:5,dir:'up'},{r:7,c:0,dir:'up'},{r:7,c:7,dir:'up'},{r:4,c:4,dir:'left'}],
+   obstacles:[{r:2,c:2,type:'rock'},{r:5,c:5,type:'rock'},{r:1,c:5,type:'ice'},{r:4,c:1,type:'ice'},{r:6,c:6,type:'ice'},
+    {r:2,c:5,type:'portal',id:0},{r:5,c:0,type:'portal',id:0},{r:3,c:4,type:'wolf'},{r:1,c:1,type:'wolf'}]},
+];
 
-  for (let r = 0; r < lvl.rows; r++)
-    for (let c = 0; c < lvl.cols; c++) {
-      const cell = document.createElement('div');
-      cell.className = 'board-cell' + ((r+c)%2===1 ? ' checker' : '');
-      boardEl.appendChild(cell);
+// ═══ RANDOM LEVEL GENERATOR ═══
+function mulberry32(s){return function(){s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+
+function getDifficultyParams(n){
+  if(n<3)  return{rows:5,cols:5,count:3+n,rocks:0,ice:0,portals:0,wolves:0,mechanic:'basic',name:'简单',color:'#8bc34a'};
+  if(n<5)  return{rows:6,cols:6,count:5+n-3,rocks:2+n-3,ice:0,portals:0,wolves:0,mechanic:'rocks',name:'普通',color:'#ffca28'};
+  if(n<7)  return{rows:6,cols:6,count:6,rocks:1,ice:3+n-5,portals:0,wolves:0,mechanic:'ice',name:'普通',color:'#ffca28'};
+  if(n<9)  return{rows:7,cols:7,count:7,rocks:2,ice:0,portals:2,wolves:0,mechanic:'portal',name:'困难',color:'#ff9800'};
+  if(n<11) return{rows:7,cols:7,count:7,rocks:2,ice:0,portals:0,wolves:2,mechanic:'wolf',name:'困难',color:'#ff9800'};
+  if(n<16) return{rows:8,cols:8,count:8+n-11,rocks:3,ice:2,portals:2,wolves:1,mechanic:'mixed',name:'噩梦',color:'#e74c3c'};
+  const s=Math.min(10,8+Math.floor((n-16)/10));
+  return{rows:s,cols:s,count:Math.min(Math.floor(s*s*0.3),20),rocks:4,ice:3,portals:2,wolves:2,mechanic:'mixed',name:'地狱',color:'#9c27b0'};
+}
+
+function generateLevel(idx){
+  if(idx<HAND_LEVELS.length) return HAND_LEVELS[idx];
+  const p=getDifficultyParams(idx);
+  const rng=mulberry32(idx*7919+1337);
+  const{rows,cols,count}=p;
+
+  let bestLevel=null,bestScore=-1;
+  for(let att=0;att<40;att++){
+    const sheep=[],obstacles=[],occ=new Set();
+    const place=(type,extra)=>{let r,c,k,t=0;do{r=Math.floor(rng()*rows);c=Math.floor(rng()*cols);k=r*100+c;t++;}while(occ.has(k)&&t<80);if(occ.has(k))return null;occ.add(k);return{r,c,...extra,type};};
+
+    // Place obstacles first
+    for(let i=0;i<p.rocks;i++){const o=place('rock');if(o)obstacles.push(o);}
+    for(let i=0;i<p.ice;i++){const o=place('ice');if(o)obstacles.push(o);}
+    for(let i=0;i<p.wolves;i++){const o=place('wolf');if(o)obstacles.push(o);}
+    for(let i=0;i<p.portals;i++){
+      const a=place('portal',{id:i});const b=place('portal',{id:i});
+      if(a&&b){obstacles.push(a);obstacles.push(b);}
     }
 
-  state.sheep = [];
-  lvl.sheep.forEach((s, i) => {
-    const sheep = { id:i, r:s.r, c:s.c, dir:s.dir };
-    const el = document.createElement('div');
-    el.className = 'sheep';
-    el.innerHTML = `<div class="sheep-body">${sheepSVG(s.dir)}</div>`;
-    el.style.left = s.c * cellSize + 'px';
-    el.style.top = s.r * cellSize + 'px';
-    el.addEventListener('click', () => moveSheep(sheep.id));
+    // Place sheep
+    for(let i=0;i<count;i++){
+      let r,c,k,t=0;
+      do{r=Math.floor(rng()*rows);c=Math.floor(rng()*cols);k=r*100+c;t++;}while(occ.has(k)&&t<80);
+      if(occ.has(k))continue;occ.add(k);
+      const bias=rng();
+      let dir;
+      if(bias<0.35){const d=[{d:r,dir:'up'},{d:rows-1-r,dir:'down'},{d:c,dir:'left'},{d:cols-1-c,dir:'right'}];d.sort((a,b)=>a.d-b.d);dir=d[0].dir;}
+      else if(bias<0.6){const d=[{d:r,dir:'up'},{d:rows-1-r,dir:'down'},{d:c,dir:'left'},{d:cols-1-c,dir:'right'}];d.sort((a,b)=>a.d-b.d);dir=d[1].dir;}
+      else dir=DIR_KEYS[Math.floor(rng()*4)];
+      sheep.push({r,c,dir});
+    }
+    if(sheep.length<3)continue;
+    const score=simGreedy(rows,cols,sheep,obstacles);
+    if(score>bestScore){bestScore=score;bestLevel={rows,cols,sheep:JSON.parse(JSON.stringify(sheep)),obstacles:JSON.parse(JSON.stringify(obstacles)),mechanic:p.mechanic};}
+    if(score>=sheep.length)break;
+  }
+  return bestLevel||{rows:5,cols:5,mechanic:'basic',sheep:[{r:0,c:0,dir:'right'},{r:2,c:2,dir:'up'},{r:4,c:4,dir:'left'}],obstacles:[]};
+}
+
+function simGreedy(rows,cols,sheepList,obstacles){
+  const sheep=sheepList.map(s=>({...s,alive:true}));
+  const grid=Array.from({length:rows},()=>Array(cols).fill(null));
+  sheep.forEach(s=>grid[s.r][s.c]='s');
+  obstacles.forEach(o=>{if(o.type==='rock'||o.type==='wolf')grid[o.r][o.c]='b';});
+
+  let escaped=0,changed=true,rounds=0;
+  while(changed&&rounds<200){
+    changed=false;rounds++;
+    for(const s of sheep){
+      if(!s.alive)continue;
+      const{dr,dc}=DIRS[s.dir];
+      const nr=s.r+dr,nc=s.c+dc;
+      if(nr>=0&&nr<rows&&nc>=0&&nc<cols&&grid[nr][nc])continue;
+      grid[s.r][s.c]=null;
+      let cr=s.r+dr,cc=s.c+dc,willEscape=false,stopR=s.r,stopC=s.c;
+      while(true){
+        if(cr<0||cr>=rows||cc<0||cc>=cols){willEscape=true;break;}
+        if(grid[cr][cc])break;
+        stopR=cr;stopC=cc;cr+=dr;cc+=dc;
+      }
+      if(willEscape){s.alive=false;escaped++;changed=true;}
+      else{grid[stopR][stopC]='s';if(stopR!==s.r||stopC!==s.c){s.r=stopR;s.c=stopC;changed=true;}else{grid[s.r][s.c]='s';}}
+    }
+  }
+  return escaped;
+}
+
+// ═══ GAME STATE ═══
+let state={level:0,rows:0,cols:0,sheep:[],grid:[],obstacles:[],portals:{},
+  moves:0,totalEscaped:0,initialSheepCount:0,history:[],animating:false,bestScores:{},levelData:null,mechanic:'basic',deadSheep:0};
+const $=id=>document.getElementById(id);
+const boardEl=$('board');
+try{const s=localStorage.getItem('sheep_best2');if(s)state.bestScores=JSON.parse(s);}catch(e){}
+
+// ═══ INIT LEVEL ═══
+function initLevel(idx){
+  state.level=idx;state.moves=0;state.totalEscaped=0;state.history=[];state.animating=false;state.deadSheep=0;
+  const lvl=generateLevel(idx);
+  state.levelData=JSON.parse(JSON.stringify(lvl));
+  state.rows=lvl.rows;state.cols=lvl.cols;
+  state.mechanic=lvl.mechanic||'basic';
+  state.initialSheepCount=lvl.sheep.length;
+
+  const maxW=Math.min(window.innerWidth-36,460);
+  const maxH=window.innerHeight-220;
+  const cellSize=Math.floor(Math.min(maxW/lvl.cols,maxH/lvl.rows));
+  document.documentElement.style.setProperty('--cell',cellSize+'px');
+
+  boardEl.style.gridTemplateColumns=`repeat(${lvl.cols},var(--cell))`;
+  boardEl.style.gridTemplateRows=`repeat(${lvl.rows},var(--cell))`;
+  boardEl.innerHTML='';
+
+  state.grid=Array.from({length:lvl.rows},()=>Array(lvl.cols).fill(null));
+  state.portals={};
+
+  // Cells
+  for(let r=0;r<lvl.rows;r++)for(let c=0;c<lvl.cols;c++){
+    const cell=document.createElement('div');
+    cell.className='board-cell'+((r+c)%2===1?' checker':'');
+    boardEl.appendChild(cell);
+  }
+
+  // Obstacles
+  state.obstacles=[];
+  (lvl.obstacles||[]).forEach(o=>{
+    const el=document.createElement('div');
+    el.className='obstacle'+(o.type==='portal'?' portal':'');
+    el.style.left=o.c*cellSize+'px';el.style.top=o.r*cellSize+'px';
+    if(o.type==='rock'){el.innerHTML=rockSVG();state.grid[o.r][o.c]={type:'rock',el};}
+    else if(o.type==='ice'){el.innerHTML=iceSVG();state.grid[o.r][o.c]={type:'ice',el};}
+    else if(o.type==='wolf'){el.innerHTML=wolfSVG();state.grid[o.r][o.c]={type:'wolf',el};}
+    else if(o.type==='portal'){
+      const color=PORTAL_COLORS[o.id%PORTAL_COLORS.length];
+      el.innerHTML=portalSVG(color);
+      state.grid[o.r][o.c]={type:'portal',id:o.id,el};
+      if(!state.portals[o.id])state.portals[o.id]=[];
+      state.portals[o.id].push({r:o.r,c:o.c});
+    }
     boardEl.appendChild(el);
-    sheep.el = el;
+    state.obstacles.push({...o,el});
+  });
+
+  // Sheep
+  state.sheep=[];
+  lvl.sheep.forEach((s,i)=>{
+    const sheep={id:i,r:s.r,c:s.c,dir:s.dir,alive:true};
+    const el=document.createElement('div');
+    el.className='sheep';
+    el.innerHTML=`<div class="sheep-body">${sheepSVG(s.dir)}</div>`;
+    el.style.left=s.c*cellSize+'px';el.style.top=s.r*cellSize+'px';
+    el.addEventListener('click',()=>moveSheep(sheep.id));
+    boardEl.appendChild(el);
+    sheep.el=el;
     state.sheep.push(sheep);
-    state.grid[s.r][s.c] = sheep;
+    state.grid[s.r][s.c]=sheep;
   });
 
-  const params = getDifficultyParams(idx);
-  $('diffBadge').textContent = params.name;
-  $('diffBadge').style.background = params.color;
+  const params=getDifficultyParams(idx);
+  $('diffBadge').textContent=params.name;$('diffBadge').style.background=params.color;
+
+  // Show level toast
+  const mech=MECHANICS[state.mechanic];
+  if(mech){
+    const toast=$('levelToast');
+    toast.textContent=`关卡 ${idx+1} · ${mech.desc}`;
+    toast.classList.add('show');
+    setTimeout(()=>toast.classList.remove('show'),2500);
+  }
   updateUI();
 }
 
-function getCellSize() {
-  return parseInt(getComputedStyle(document.documentElement).getPropertyValue('--cell'));
-}
+function getCellSize(){return parseInt(getComputedStyle(document.documentElement).getPropertyValue('--cell'));}
 
-function updateUI() {
-  const alive = state.sheep.filter(s => s.r >= 0);
-  $('sheepCount').textContent = `🐑 ×${alive.length}`;
-  $('levelBadge').textContent = `关卡 ${state.level + 1}`;
-  $('moveCount').textContent = `步数: ${state.moves}`;
-  $('escapedCount').textContent = `已逃: ${state.totalEscaped}/${state.initialSheepCount}`;
-  const best = state.bestScores[state.level];
-  $('bestScore').textContent = best != null ? `最佳: ${best}` : '最佳: -';
+function updateUI(){
+  const alive=state.sheep.filter(s=>s.alive);
+  $('sheepCount').textContent=`🐑 ×${alive.length}`;
+  $('levelBadge').textContent=`关卡 ${state.level+1}`;
+  $('moveCount').textContent=`步数: ${state.moves}`;
+  $('escapedCount').textContent=`已逃: ${state.totalEscaped}/${state.initialSheepCount}`;
+  const best=state.bestScores[state.level];
+  $('bestScore').textContent=best!=null?`最佳: ${best}`:'最佳: -';
   checkStuck();
 }
 
-// ══════════════════════════════════════════
-// Core: Move / Undo / Shuffle / Hint
-// ══════════════════════════════════════════
+// ═══ CORE: MOVE SHEEP ═══
+function isBlocking(cell){
+  if(!cell)return false;
+  if(cell.type==='rock')return true;
+  if(cell.type==='wolf')return true;
+  if(cell.id!==undefined&&cell.alive!==undefined)return true; // another sheep
+  return false;
+}
 
-function moveSheep(id) {
-  if (state.animating) return;
-  const sheep = state.sheep[id];
-  if (!sheep || sheep.r < 0) return;
+function moveSheep(id){
+  if(state.animating)return;
+  const sheep=state.sheep[id];
+  if(!sheep||!sheep.alive)return;
 
-  const { dr, dc } = DIRS[sheep.dir];
-  let nr = sheep.r+dr, nc = sheep.c+dc;
+  const{dr,dc}=DIRS[sheep.dir];
+  const nr=sheep.r+dr,nc=sheep.c+dc;
 
-  if (nr >= 0 && nr < state.rows && nc >= 0 && nc < state.cols && state.grid[nr][nc]) {
-    sheep.el.classList.add('blocked');
-    setTimeout(() => sheep.el.classList.remove('blocked'), 300);
-    return;
+  // Blocked immediately by rock or sheep
+  if(nr>=0&&nr<state.rows&&nc>=0&&nc<state.cols){
+    const next=state.grid[nr][nc];
+    if(next&&(next.type==='rock'||(next.id!==undefined&&next.alive))){
+      sheep.el.classList.add('blocked');setTimeout(()=>sheep.el.classList.remove('blocked'),300);return;
+    }
   }
 
-  state.history.push({ id:sheep.id, fromR:sheep.r, fromC:sheep.c, dir:sheep.dir, escaped:false });
-  state.animating = true;
-  state.grid[sheep.r][sheep.c] = null;
+  state.history.push({id:sheep.id,fromR:sheep.r,fromC:sheep.c,dir:sheep.dir,escaped:false,eaten:false});
+  state.animating=true;
+  state.grid[sheep.r][sheep.c]=null;
 
-  let finalR = sheep.r, finalC = sheep.c, escaped = false;
-  let cr = sheep.r+dr, cc = sheep.c+dc;
+  // Calculate path
+  let path=[{r:sheep.r,c:sheep.c}]; // starting pos
+  let cr=sheep.r+dr,cc=sheep.c+dc;
+  let escaped=false,eaten=false,teleported=false;
 
-  while (true) {
-    if (cr < 0 || cr >= state.rows || cc < 0 || cc >= state.cols) { escaped = true; finalR = cr; finalC = cc; break; }
-    if (state.grid[cr][cc]) break;
-    finalR = cr; finalC = cc; cr += dr; cc += dc;
+  while(true){
+    if(cr<0||cr>=state.rows||cc<0||cc>=state.cols){escaped=true;path.push({r:cr,c:cc});break;}
+    const cell=state.grid[cr][cc];
+
+    // Wolf = eaten!
+    if(cell&&cell.type==='wolf'){eaten=true;path.push({r:cr,c:cc});break;}
+
+    // Portal = teleport
+    if(cell&&cell.type==='portal'){
+      const pair=state.portals[cell.id];
+      const other=pair.find(p=>p.r!==cr||p.c!==cc);
+      if(other){
+        path.push({r:cr,c:cc});
+        // Continue from other side
+        cr=other.r+dr;cc=other.c+dc;
+        path.push({r:other.r,c:other.c,teleport:true});
+        teleported=true;
+        continue;
+      }
+    }
+
+    // Rock or another sheep = stop
+    if(cell&&(cell.type==='rock'||(cell.id!==undefined&&cell.alive))){break;}
+
+    path.push({r:cr,c:cc});
+
+    // Ice = don't stop here, keep sliding (but mark it)
+    // Actually ice means if you LAND on ice, you keep going
+    // So we check: is this cell ice? If so, continue without stopping
+    if(cell&&cell.type==='ice'){cr+=dr;cc+=dc;continue;}
+
+    cr+=dr;cc+=dc;
   }
 
-  const cellSize = getCellSize();
+  const finalPos=path[path.length-1];
+  const cellSize=getCellSize();
 
-  if (escaped) {
-    sheep.el.classList.add('moving');
-    sheep.el.style.left = finalC * cellSize + 'px';
-    sheep.el.style.top = finalR * cellSize + 'px';
-    state.history[state.history.length-1].escaped = true;
+  // Calculate animation duration based on distance
+  const dist=path.length-1;
+  const duration=Math.min(80*dist+100,600);
 
-    setTimeout(() => {
-      sheep.el.classList.remove('moving');
-      sheep.el.classList.add('escaping');
-      spawnParticles(sheep.el, cellSize);
-      setTimeout(() => {
-        sheep.el.remove(); sheep.r = -1; sheep.c = -1;
-        state.moves++; state.totalEscaped++;
-        state.animating = false;
-        updateUI(); checkWin();
-      }, 400);
-    }, 350);
+  // Animate with trail
+  sheep.el.style.transition=`left ${duration}ms cubic-bezier(0.25,0.46,0.45,0.94), top ${duration}ms cubic-bezier(0.25,0.46,0.45,0.94)`;
+  sheep.el.style.zIndex='10';
+
+  // Drop trail dots
+  for(let i=1;i<path.length-(escaped||eaten?1:0);i++){
+    const p=path[i];
+    if(p.teleport)continue;
+    if(p.r<0||p.r>=state.rows||p.c<0||p.c>=state.cols)continue;
+    setTimeout(()=>{
+      const dot=document.createElement('div');
+      dot.className='trail';
+      dot.style.width=(cellSize*0.3)+'px';dot.style.height=(cellSize*0.3)+'px';
+      dot.style.left=(p.c*cellSize+cellSize*0.35)+'px';dot.style.top=(p.r*cellSize+cellSize*0.35)+'px';
+      boardEl.appendChild(dot);
+      setTimeout(()=>dot.remove(),800);
+    },i*30);
+  }
+
+  if(escaped){
+    // Animate to edge then beyond
+    const edgeR=Math.max(0,Math.min(state.rows-1,finalPos.r));
+    const edgeC=Math.max(0,Math.min(state.cols-1,finalPos.c));
+    sheep.el.style.left=finalPos.c*cellSize+'px';
+    sheep.el.style.top=finalPos.r*cellSize+'px';
+
+    state.history[state.history.length-1].escaped=true;
+    sheep.alive=false;state.moves++;state.totalEscaped++;
+    state.animating=false;updateUI();
+
+    setTimeout(()=>{
+      // Poof effect at edge
+      const poofR=Math.max(0,Math.min(state.rows-1,finalPos.r));
+      const poofC=Math.max(0,Math.min(state.cols-1,finalPos.c));
+      spawnPoof(poofR,poofC,cellSize);
+      spawnParticles2(poofR,poofC,cellSize);
+      sheep.el.style.transition='opacity 0.2s';sheep.el.style.opacity='0';
+      setTimeout(()=>{sheep.el.remove();checkWin();},200);
+    },duration);
+  } else if(eaten){
+    // Animate to wolf then remove with red particles
+    sheep.el.style.left=finalPos.c*cellSize+'px';
+    sheep.el.style.top=finalPos.r*cellSize+'px';
+
+    state.history[state.history.length-1].eaten=true;
+    sheep.alive=false;state.moves++;state.deadSheep++;
+    state.animating=false;updateUI();
+
+    setTimeout(()=>{
+      spawnParticles2(finalPos.r,finalPos.c,cellSize,['#e74c3c','#f44336','#ff5252','#fff']);
+      sheep.el.style.transition='opacity 0.15s, transform 0.15s';
+      sheep.el.style.opacity='0';sheep.el.style.transform='scale(0.3)';
+      setTimeout(()=>{sheep.el.remove();checkLose();},200);
+    },duration);
   } else {
-    sheep.el.classList.add('moving');
-    sheep.el.style.left = finalC * cellSize + 'px';
-    sheep.el.style.top = finalR * cellSize + 'px';
-    sheep.r = finalR; sheep.c = finalC;
-    state.grid[finalR][finalC] = sheep;
+    // Slide to stop position
+    const stopPos=path[path.length-1];
+    sheep.el.style.left=stopPos.c*cellSize+'px';
+    sheep.el.style.top=stopPos.r*cellSize+'px';
+    sheep.r=stopPos.r;sheep.c=stopPos.c;
+    state.grid[stopPos.r][stopPos.c]=sheep;
     state.moves++;
-    setTimeout(() => { sheep.el.classList.remove('moving'); state.animating = false; updateUI(); }, 300);
+
+    setTimeout(()=>{
+      sheep.el.style.zIndex='5';
+      sheep.el.style.transition='left 0.25s cubic-bezier(0.34,1.56,0.64,1),top 0.25s cubic-bezier(0.34,1.56,0.64,1)';
+      state.animating=false;updateUI();
+    },duration+50);
   }
 }
 
-function undo() {
-  if (state.animating || state.history.length === 0) return;
-  const last = state.history.pop();
-  const sheep = state.sheep[last.id];
-  const cellSize = getCellSize();
+// ═══ UNDO ═══
+function undo(){
+  if(state.animating||state.history.length===0)return;
+  const last=state.history.pop();
+  const sheep=state.sheep[last.id];
+  const cellSize=getCellSize();
 
-  if (last.escaped) {
-    const el = document.createElement('div');
-    el.className = 'sheep';
-    el.innerHTML = `<div class="sheep-body">${sheepSVG(last.dir)}</div>`;
-    el.style.left = last.fromC * cellSize + 'px';
-    el.style.top = last.fromR * cellSize + 'px';
-    el.addEventListener('click', () => moveSheep(sheep.id));
-    boardEl.appendChild(el);
-    sheep.el = el;
-    state.totalEscaped--;
+  if(last.escaped||last.eaten){
+    const el=document.createElement('div');
+    el.className='sheep';
+    el.innerHTML=`<div class="sheep-body">${sheepSVG(last.dir)}</div>`;
+    el.style.left=last.fromC*cellSize+'px';el.style.top=last.fromR*cellSize+'px';
+    el.addEventListener('click',()=>moveSheep(sheep.id));
+    boardEl.appendChild(el);sheep.el=el;sheep.alive=true;
+    if(last.escaped)state.totalEscaped--;
+    if(last.eaten)state.deadSheep--;
   } else {
-    state.grid[sheep.r][sheep.c] = null;
-    sheep.el.style.left = last.fromC * cellSize + 'px';
-    sheep.el.style.top = last.fromR * cellSize + 'px';
+    state.grid[sheep.r][sheep.c]=null;
+    sheep.el.style.left=last.fromC*cellSize+'px';sheep.el.style.top=last.fromR*cellSize+'px';
   }
-
-  sheep.r = last.fromR; sheep.c = last.fromC; sheep.dir = last.dir;
-  state.grid[last.fromR][last.fromC] = sheep;
-  sheep.el.querySelector('.sheep-body').innerHTML = sheepSVG(sheep.dir);
-  state.moves = Math.max(0, state.moves - 1);
-  updateUI();
+  sheep.r=last.fromR;sheep.c=last.fromC;sheep.dir=last.dir;
+  state.grid[last.fromR][last.fromC]=sheep;
+  sheep.el.querySelector('.sheep-body').innerHTML=sheepSVG(sheep.dir);
+  state.moves=Math.max(0,state.moves-1);updateUI();
 }
 
-function shuffleDirections() {
-  if (state.animating) return;
-  state.sheep.forEach(s => {
-    if (s.r < 0) return;
-    s.dir = DIR_KEYS[Math.floor(Math.random() * 4)];
-    s.el.querySelector('.sheep-body').innerHTML = sheepSVG(s.dir);
-    s.el.style.transition = 'transform 0.3s cubic-bezier(0.34,1.56,0.64,1)';
-    s.el.style.transform = `scale(1.15) rotate(${Math.random()*20-10}deg)`;
-    setTimeout(() => { s.el.style.transform = ''; }, 250);
+// ═══ SHUFFLE / HINT / RESET ═══
+function shuffleDirections(){
+  if(state.animating)return;
+  state.sheep.forEach(s=>{
+    if(!s.alive)return;
+    s.dir=DIR_KEYS[Math.floor(Math.random()*4)];
+    s.el.querySelector('.sheep-body').innerHTML=sheepSVG(s.dir);
+    s.el.style.transition='transform 0.3s cubic-bezier(0.34,1.56,0.64,1)';
+    s.el.style.transform=`scale(1.15) rotate(${Math.random()*20-10}deg)`;
+    setTimeout(()=>{s.el.style.transform='';},250);
   });
-  state.history = [];
-  checkStuck();
+  state.history=[];checkStuck();
 }
 
-function showHint() {
-  if (state.animating) return;
-  const alive = state.sheep.filter(s => s.r >= 0);
-  let hinted = false;
-
-  // Priority 1: sheep that can escape directly
-  for (const s of alive) {
-    const { dr, dc } = DIRS[s.dir];
-    const nr = s.r+dr, nc = s.c+dc;
-    if (nr >= 0 && nr < state.rows && nc >= 0 && nc < state.cols && state.grid[nr][nc]) continue;
-    let cr = s.r+dr, cc = s.c+dc, willEscape = false;
-    while (true) {
-      if (cr < 0 || cr >= state.rows || cc < 0 || cc >= state.cols) { willEscape = true; break; }
-      if (state.grid[cr][cc]) break;
-      cr += dr; cc += dc;
+function showHint(){
+  if(state.animating)return;
+  const alive=state.sheep.filter(s=>s.alive);
+  let hinted=false;
+  for(const s of alive){
+    const{dr,dc}=DIRS[s.dir];const nr=s.r+dr,nc=s.c+dc;
+    if(nr>=0&&nr<state.rows&&nc>=0&&nc<state.cols&&isBlocking(state.grid[nr][nc]))continue;
+    // Check if escapes
+    let cr=s.r+dr,cc=s.c+dc,willEscape=false;
+    while(true){
+      if(cr<0||cr>=state.rows||cc<0||cc>=state.cols){willEscape=true;break;}
+      const cell=state.grid[cr][cc];
+      if(cell&&(cell.type==='rock'||(cell.id!==undefined&&cell.alive)))break;
+      if(cell&&cell.type==='wolf')break;
+      cr+=dr;cc+=dc;
     }
-    if (willEscape) {
-      s.el.classList.add('hint-glow');
-      setTimeout(() => s.el.classList.remove('hint-glow'), 1500);
-      hinted = true;
-    }
+    if(willEscape){s.el.classList.add('hint-glow');setTimeout(()=>s.el.classList.remove('hint-glow'),1500);hinted=true;}
   }
-
-  // Priority 2: any movable sheep
-  if (!hinted) {
-    for (const s of alive) {
-      const { dr, dc } = DIRS[s.dir];
-      const nr = s.r+dr, nc = s.c+dc;
-      if (nr >= 0 && nr < state.rows && nc >= 0 && nc < state.cols && state.grid[nr][nc]) continue;
-      s.el.classList.add('hint-glow');
-      setTimeout(() => s.el.classList.remove('hint-glow'), 1500);
-      hinted = true; break;
+  if(!hinted){
+    for(const s of alive){
+      const{dr,dc}=DIRS[s.dir];const nr=s.r+dr,nc=s.c+dc;
+      if(nr>=0&&nr<state.rows&&nc>=0&&nc<state.cols&&isBlocking(state.grid[nr][nc]))continue;
+      s.el.classList.add('hint-glow');setTimeout(()=>s.el.classList.remove('hint-glow'),1500);hinted=true;break;
     }
   }
 }
 
-function resetLevel() { initLevel(state.level); }
-function replayLevel() { $('winModal').classList.remove('show'); initLevel(state.level); }
-function nextLevel() { $('winModal').classList.remove('show'); initLevel(state.level + 1); }
+function resetLevel(){initLevel(state.level);}
+function replayLevel(){$('winModal').classList.remove('show');initLevel(state.level);}
+function nextLevel(){$('winModal').classList.remove('show');initLevel(state.level+1);}
 
-function checkWin() {
-  const alive = state.sheep.filter(s => s.r >= 0);
-  if (alive.length === 0) {
-    const prev = state.bestScores[state.level];
-    if (prev == null || state.moves < prev) {
-      state.bestScores[state.level] = state.moves;
-      try { localStorage.setItem('sheep_best', JSON.stringify(state.bestScores)); } catch(e){}
-    }
-    const ratio = state.moves / state.initialSheepCount;
-    const stars = ratio <= 1.2 ? '⭐⭐⭐' : ratio <= 1.8 ? '⭐⭐' : '⭐';
-
-    setTimeout(() => {
-      $('winStars').textContent = stars;
-      $('winText').textContent = `用 ${state.moves} 步让 ${state.initialSheepCount} 只小羊全部逃脱！`;
-      $('winModal').classList.add('show');
-      spawnConfetti();
-    }, 500);
+// ═══ WIN / LOSE ═══
+function checkWin(){
+  const alive=state.sheep.filter(s=>s.alive);
+  if(alive.length===0&&state.deadSheep===0){
+    const prev=state.bestScores[state.level];
+    if(prev==null||state.moves<prev){state.bestScores[state.level]=state.moves;try{localStorage.setItem('sheep_best2',JSON.stringify(state.bestScores));}catch(e){}}
+    const ratio=state.moves/state.initialSheepCount;
+    const stars=ratio<=1.2?'⭐⭐⭐':ratio<=1.8?'⭐⭐':'⭐';
+    setTimeout(()=>{
+      $('winStars').textContent=stars;
+      $('winText').textContent=`用 ${state.moves} 步让 ${state.initialSheepCount} 只小羊全部逃脱！`;
+      $('winModal').classList.add('show');spawnConfetti();
+    },400);
   }
 }
 
-function checkStuck() {
-  const alive = state.sheep.filter(s => s.r >= 0);
-  if (alive.length === 0) { $('stuckHint').classList.remove('show'); return; }
-  let anyCanMove = false;
-  for (const s of alive) {
-    const { dr, dc } = DIRS[s.dir];
-    const nr = s.r+dr, nc = s.c+dc;
-    if (nr < 0 || nr >= state.rows || nc < 0 || nc >= state.cols) { anyCanMove = true; break; }
-    if (!state.grid[nr][nc]) { anyCanMove = true; break; }
+function checkLose(){
+  // If a sheep was eaten, show lose message
+  const alive=state.sheep.filter(s=>s.alive);
+  if(state.deadSheep>0&&alive.length===0){
+    setTimeout(()=>{
+      $('winStars').textContent='💀';
+      $('winText').textContent=`有 ${state.deadSheep} 只小羊被狼吃掉了...点撤回或重来`;
+      // Don't show win modal, just show stuck hint style
+    },400);
   }
-  if (!anyCanMove && alive.length > 0) {
+}
+
+function checkStuck(){
+  const alive=state.sheep.filter(s=>s.alive);
+  if(alive.length===0){$('stuckHint').classList.remove('show');return;}
+  let anyCanMove=false;
+  for(const s of alive){
+    const{dr,dc}=DIRS[s.dir];const nr=s.r+dr,nc=s.c+dc;
+    if(nr<0||nr>=state.rows||nc<0||nc>=state.cols){anyCanMove=true;break;}
+    if(!isBlocking(state.grid[nr][nc])){anyCanMove=true;break;}
+  }
+  if(!anyCanMove&&alive.length>0){
     $('stuckHint').classList.add('show');
-    $('btnShuffle').style.animation = 'shake 0.5s ease-in-out infinite';
-  } else {
+    $('btnShuffle').style.animation='shake 0.5s ease-in-out infinite';
+  }else{
     $('stuckHint').classList.remove('show');
-    $('btnShuffle').style.animation = '';
+    $('btnShuffle').style.animation='';
   }
 }
 
-// ── Effects ──
-function spawnParticles(el, cellSize) {
-  const rect = el.getBoundingClientRect();
-  const boardRect = boardEl.getBoundingClientRect();
-  const cx = rect.left - boardRect.left + cellSize/2;
-  const cy = rect.top - boardRect.top + cellSize/2;
-  const colors = ['#ffca28','#8bc34a','#fff','#ffab91','#81d4fa','#ce93d8'];
-  for (let i = 0; i < 10; i++) {
-    const p = document.createElement('div');
-    p.className = 'particle';
-    p.style.left = cx+'px'; p.style.top = cy+'px';
-    p.style.background = colors[Math.floor(Math.random()*colors.length)];
-    const angle = (Math.PI*2/10)*i+Math.random()*0.3;
-    const dist = 25+Math.random()*35;
+// ═══ EFFECTS ═══
+function spawnPoof(r,c,cs){
+  const el=document.createElement('div');el.className='poof';
+  el.style.left=(c*cs+cs*0.1)+'px';el.style.top=(r*cs+cs*0.1)+'px';
+  el.style.width=(cs*0.8)+'px';el.style.height=(cs*0.8)+'px';
+  el.style.borderRadius='50%';el.style.background='radial-gradient(circle,rgba(255,255,255,0.8),rgba(139,195,74,0.3),transparent)';
+  boardEl.appendChild(el);setTimeout(()=>el.remove(),500);
+}
+
+function spawnParticles2(r,c,cs,colors){
+  colors=colors||['#ffca28','#8bc34a','#fff','#ffab91','#81d4fa','#ce93d8'];
+  const cx=c*cs+cs/2,cy=r*cs+cs/2;
+  for(let i=0;i<10;i++){
+    const p=document.createElement('div');p.className='particle';
+    p.style.left=cx+'px';p.style.top=cy+'px';
+    p.style.background=colors[Math.floor(Math.random()*colors.length)];
+    const angle=(Math.PI*2/10)*i+Math.random()*0.3;
+    const dist=20+Math.random()*30;
     p.style.setProperty('--dx',Math.cos(angle)*dist+'px');
     p.style.setProperty('--dy',Math.sin(angle)*dist+'px');
-    boardEl.appendChild(p);
-    setTimeout(() => p.remove(), 600);
+    boardEl.appendChild(p);setTimeout(()=>p.remove(),600);
   }
 }
 
-function spawnConfetti() {
-  const colors = ['#ffca28','#e74c3c','#8bc34a','#2196f3','#ce93d8','#ff9800'];
-  for (let i = 0; i < 30; i++) {
-    const c = document.createElement('div');
-    c.className = 'confetti';
-    c.style.left = Math.random()*100+'vw'; c.style.top = '-20px';
-    c.style.background = colors[Math.floor(Math.random()*colors.length)];
-    c.style.width = (6+Math.random()*8)+'px'; c.style.height = (6+Math.random()*8)+'px';
-    c.style.borderRadius = Math.random()>0.5?'50%':'2px';
+function spawnConfetti(){
+  const colors=['#ffca28','#e74c3c','#8bc34a','#2196f3','#ce93d8','#ff9800'];
+  for(let i=0;i<30;i++){
+    const c=document.createElement('div');c.className='confetti';
+    c.style.left=Math.random()*100+'vw';c.style.top='-20px';
+    c.style.background=colors[Math.floor(Math.random()*colors.length)];
+    c.style.width=(6+Math.random()*8)+'px';c.style.height=(6+Math.random()*8)+'px';
+    c.style.borderRadius=Math.random()>0.5?'50%':'2px';
     c.style.setProperty('--dur',(1.5+Math.random()*2)+'s');
-    c.style.animationDelay = Math.random()*0.5+'s';
-    document.body.appendChild(c);
-    setTimeout(() => c.remove(), 4000);
+    c.style.animationDelay=Math.random()*0.5+'s';
+    document.body.appendChild(c);setTimeout(()=>c.remove(),4000);
   }
 }
 
-// ── Controls ──
-document.addEventListener('keydown', e => {
-  if (e.key === 'z' && (e.ctrlKey||e.metaKey)) { undo(); e.preventDefault(); }
-  if (e.key === 'r' && !e.ctrlKey && !e.metaKey) resetLevel();
-  if (e.key === 's' && !e.ctrlKey && !e.metaKey) shuffleDirections();
-  if (e.key === 'h') showHint();
+// ═══ CONTROLS ═══
+document.addEventListener('keydown',e=>{
+  if(e.key==='z'&&(e.ctrlKey||e.metaKey)){undo();e.preventDefault();}
+  if(e.key==='r'&&!e.ctrlKey&&!e.metaKey)resetLevel();
+  if(e.key==='s'&&!e.ctrlKey&&!e.metaKey)shuffleDirections();
+  if(e.key==='h')showHint();
+});
+window.addEventListener('resize',()=>{
+  const maxW=Math.min(window.innerWidth-36,460),maxH=window.innerHeight-220;
+  const cs=Math.floor(Math.min(maxW/state.cols,maxH/state.rows));
+  document.documentElement.style.setProperty('--cell',cs+'px');
+  state.sheep.forEach(s=>{if(!s.alive)return;s.el.style.left=s.c*cs+'px';s.el.style.top=s.r*cs+'px';});
+  state.obstacles.forEach(o=>{o.el.style.left=o.c*cs+'px';o.el.style.top=o.r*cs+'px';});
 });
 
-window.addEventListener('resize', () => {
-  const maxW = Math.min(window.innerWidth-36,460);
-  const maxH = window.innerHeight-210;
-  const cellSize = Math.floor(Math.min(maxW/state.cols, maxH/state.rows));
-  document.documentElement.style.setProperty('--cell', cellSize+'px');
-  state.sheep.forEach(s => {
-    if (s.r < 0) return;
-    s.el.style.left = s.c*cellSize+'px';
-    s.el.style.top = s.r*cellSize+'px';
-  });
-});
-
-// ── Start! ──
+// ═══ START ═══
 initLevel(0);
 </script>
 </body>
