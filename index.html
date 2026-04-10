@@ -457,11 +457,12 @@ function updateUI(){
 }
 
 // ═══ CORE: MOVE SHEEP ═══
+function isSheep(cell){return cell&&cell.alive!==undefined&&cell.dir!==undefined;}
 function isBlocking(cell){
   if(!cell)return false;
   if(cell.type==='rock')return true;
   if(cell.type==='wolf')return true;
-  if(cell.id!==undefined&&cell.alive!==undefined)return true; // another sheep
+  if(isSheep(cell))return true;
   return false;
 }
 
@@ -476,7 +477,7 @@ function moveSheep(id){
   // Blocked immediately by rock or sheep
   if(nr>=0&&nr<state.rows&&nc>=0&&nc<state.cols){
     const next=state.grid[nr][nc];
-    if(next&&(next.type==='rock'||(next.id!==undefined&&next.alive))){
+    if(next&&(next.type==='rock'||isSheep(next))){
       sheep.el.classList.add('blocked');setTimeout(()=>sheep.el.classList.remove('blocked'),300);return;
     }
   }
@@ -488,7 +489,7 @@ function moveSheep(id){
   // Calculate path
   let path=[{r:sheep.r,c:sheep.c}]; // starting pos
   let cr=sheep.r+dr,cc=sheep.c+dc;
-  let escaped=false,eaten=false,teleported=false;
+  let escaped=false,eaten=false,teleported=false,teleportCount=0;
 
   while(true){
     if(cr<0||cr>=state.rows||cc<0||cc>=state.cols){escaped=true;path.push({r:cr,c:cc});break;}
@@ -497,22 +498,21 @@ function moveSheep(id){
     // Wolf = eaten!
     if(cell&&cell.type==='wolf'){eaten=true;path.push({r:cr,c:cc});break;}
 
-    // Portal = teleport
-    if(cell&&cell.type==='portal'){
+    // Portal = teleport (max 4 times to prevent infinite loop)
+    if(cell&&cell.type==='portal'&&teleportCount<4){
       const pair=state.portals[cell.id];
       const other=pair.find(p=>p.r!==cr||p.c!==cc);
       if(other){
         path.push({r:cr,c:cc});
-        // Continue from other side
         cr=other.r+dr;cc=other.c+dc;
         path.push({r:other.r,c:other.c,teleport:true});
-        teleported=true;
+        teleported=true;teleportCount++;
         continue;
       }
     }
 
     // Rock or another sheep = stop
-    if(cell&&(cell.type==='rock'||(cell.id!==undefined&&cell.alive))){break;}
+    if(cell&&(cell.type==='rock'||isSheep(cell))){break;}
 
     path.push({r:cr,c:cc});
 
@@ -654,8 +654,7 @@ function showHint(){
     while(true){
       if(cr<0||cr>=state.rows||cc<0||cc>=state.cols){willEscape=true;break;}
       const cell=state.grid[cr][cc];
-      if(cell&&(cell.type==='rock'||(cell.id!==undefined&&cell.alive)))break;
-      if(cell&&cell.type==='wolf')break;
+      if(cell&&(cell.type==='rock'||cell.type==='wolf'||isSheep(cell)))break;
       cr+=dr;cc+=dc;
     }
     if(willEscape){s.el.classList.add('hint-glow');setTimeout(()=>s.el.classList.remove('hint-glow'),1500);hinted=true;}
